@@ -1,6 +1,8 @@
 # furstack
 
-i want to be able to start a PR with Grok Bot, hit my usage limit, and pick it up in Claude Duet. the annoying part is figuring out how much of the work i can trust.
+if i hit my limit on one ai subscription halfway through a PR and i’ve still got room on another plan i’m paying for, why would i upgrade?
+
+i’d rather pick up the PR in Claude Duet where Grok Bot left off. the part that takes time is figuring out which changes Grok tested and what’s happened since.
 
 say i ask my OpenAI dot to review the PR. it finds a race condition, writes a failing test, and sends the PR back. by the time i come back to Grok, there’s a message in the chat saying all the tests passed. they did. the test that catches the race didn’t exist yet.
 
