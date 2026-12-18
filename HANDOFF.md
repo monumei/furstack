@@ -5,6 +5,9 @@ No task assigned yet.
 ## Work location
 No branch or revision yet.
 
+## Stage and acceptance check
+Choose a stage and describe the observable result that would prove success.
+
 ## Last verified result
 No checks run.
 
