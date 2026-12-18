@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+stop() { echo "$*" >&2; exit 1; }
+[ "$(git branch --show-current)" = main ] || stop "Use the main branch of the shared state repo."
+[ -z "$(git status --porcelain --untracked-files=no)" ] || stop "Resolve tracked changes before syncing."
+git fetch -q origin refs/heads/main
+git merge -q --ff-only FETCH_HEAD
+[ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] || stop "Local commits ahead. Reconcile manually."
+rev=$(git rev-parse HEAD)
+owner=$(cat OWNER)
+case "${1:-}" in
+  read)
+    printf 'Revision %s\nOwner %s\n' "$rev" "$owner"
+    cat HANDOFF.md
+    [ "$#" = 2 ] && [ "$2" = "$owner" ] && [ "$owner" != unassigned ] || stop "No active assignment for this identity."
+    ;;
+  pass)
+    [ "$#" = 4 ] || stop "Usage: ./handoff pass FROM TO REVISION < note.md"
+    [ "$4" = "$rev" ] || stop "Stale revision. Read again."
+    [ "$2" = "$owner" ] || stop "Owner changed."
+    case "$3" in ''|*[!a-zA-Z0-9_-]*|unassigned) stop "Use a short agent ID.";; esac
+    note=$(cat)
+    printf '%s\n' "$note" | grep -q '[^[:space:]]' || stop "Empty handoff."
+    printf '%s\n' "$note" > HANDOFF.md
+    printf '%s\n' "$3" > OWNER
+    git commit -q -m "Pass work from $owner to $3" -- OWNER HANDOFF.md
+    git push origin HEAD:refs/heads/main || stop "Push unconfirmed. Stop and inspect remote main before continuing."
+    ;;
+  *) stop "Use read ID or pass FROM TO REVISION.";;
+esac
