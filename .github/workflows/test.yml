@@ -1,0 +1,13 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh tests/team.sh
+      - run: sh tests/run.sh

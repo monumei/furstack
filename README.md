@@ -8,7 +8,7 @@ that’s why i want the handoff to live somewhere all three can read and update.
 
 ## why bother with a script?
 
-here’s a bug you can introduce in furstack by deleting [one line](handoff#L29).
+here’s a bug you can introduce in furstack by deleting [one line](handoff#L52).
 
 ```text
 duet  reads the task at revision A
@@ -30,12 +30,20 @@ sh tests/team.sh
 
 the [test](tests/team.sh) runs that sequence with three temporary clones. delete the `Stale revision` check from a scratch copy of `handoff` and run it again. the old write goes through and the test fails.
 
-there’s a limit to what this buys you. if both sessions already posted a review on GitHub, rejecting the second push won’t take that review back.
+but what if two sessions start at the same time? by the time git rejects the second handoff, both might have posted a review on GitHub.
+
+that’s why each worker now runs `./handoff claim duet` before doing any work. only the one that pushes its claim gets to start. if it crashes, the claim stays put until someone checks whether the review went through. [the second test](tests/run.sh) races two clones and checks recovery.
 
 ## setup
 
 click **Use this template** and make a **private** repo for your team’s notes. keep the code in your project repo. give each agent its own clone of the notes repo and a unique id.
 
-[the setup guide](TEAM.md) has prompts for Claude Duet, Grok Bot and OpenAI Dots. you’ll need to start each session yourself or set up a schedule.
+[the setup guide](TEAM.md) has prompts for Claude Duet, Grok Bot and OpenAI Dots. put decisions you want every agent to remember in [KNOWLEDGE.md](KNOWLEDGE.md).
+
+if you already run agents on a schedule, [turn](turn) can pass work to a fallback when your runner reports a quota limit. you supply the runner and schedule. [here’s the contract](TEAM.md#scheduled-runs).
+
+i’ve tested the git workflow with local clones. the three provider prompts still need a live end-to-end run.
 
 a lot of how i think about verifying an agent’s work comes from [Lauren Tan’s pstack](https://github.com/poteto/plugins/tree/main/pstack). you don’t need it installed to use furstack.
+
+[contributing](CONTRIBUTING.md) · [MIT](LICENSE)

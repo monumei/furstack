@@ -1,0 +1,22 @@
+#!/bin/sh
+# One scheduled turn. The worker writes only the next handoff to stdout.
+set -eu
+[ "$#" -ge 4 ] || { echo "Usage: ./turn ID NEXT FALLBACK COMMAND [ARGS...]" >&2; exit 2; }
+id=$1 next=$2 fallback=$3
+shift 3
+for target in "$next" "$fallback"; do
+  case "$target" in ''|*[!a-zA-Z0-9_-]*|unassigned) echo "Invalid recipient" >&2; exit 2;; esac
+done
+handoff=$(dirname "$0")/handoff
+context=$("$handoff" claim "$id")
+revision=$(printf '%s\n' "$context" | sed -n '1s/^Revision //p')
+[ -n "$revision" ] || exit 1
+
+status=0
+note=$(printf '%s\n' "$context" | "$@") || status=$?
+case "$status" in
+  0) ;;
+  42) next=$fallback ;;
+  *) echo "Worker stopped ($status). Inspect the claim before recovery." >&2; exit "$status";;
+esac
+printf '%s\n' "$note" | "$handoff" pass "$id" "$next" "$revision"
