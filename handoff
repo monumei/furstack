@@ -12,7 +12,16 @@ owner=$(cat OWNER)
 case "${1:-}" in
   read)
     printf 'Revision %s\nOwner %s\n' "$rev" "$owner"
+    case "${2:-}" in ''|*[!a-zA-Z0-9_-]*) stop "Invalid agent ID.";; esac
     cat HANDOFF.md
+    if [ -f "inbox/$2.md" ]; then
+      printf '\nLatest assignment for %s (check owner before acting)\n' "$2"
+      cat "inbox/$2.md"
+    fi
+    if [ -f history.md ]; then
+      printf '\nRecent transfers\n'
+      tail -n 10 history.md
+    fi
     [ "$#" = 2 ] && [ "$2" = "$owner" ] && [ "$owner" != unassigned ] || stop "No active assignment for this identity."
     ;;
   pass)
@@ -22,9 +31,13 @@ case "${1:-}" in
     case "$3" in ''|*[!a-zA-Z0-9_-]*|unassigned) stop "Use a short agent ID.";; esac
     note=$(cat)
     printf '%s\n' "$note" | grep -q '[^[:space:]]' || stop "Empty handoff."
+    mkdir -p inbox
     printf '%s\n' "$note" > HANDOFF.md
+    printf '%s\n' "$note" > "inbox/$3.md"
+    printf '%s | %s -> %s | previous state %s\n' "$(date -u +%FT%TZ)" "$owner" "$3" "$rev" >> history.md
     printf '%s\n' "$3" > OWNER
-    git commit -q -m "Pass work from $owner to $3" -- OWNER HANDOFF.md
+    git add -- "inbox/$3.md" history.md
+    git commit -q -m "Pass work from $owner to $3" -- OWNER HANDOFF.md "inbox/$3.md" history.md
     git push origin HEAD:refs/heads/main || stop "Push unconfirmed. Stop and inspect remote main before continuing."
     ;;
   *) stop "Use read ID or pass FROM TO REVISION.";;

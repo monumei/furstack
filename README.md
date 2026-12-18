@@ -1,12 +1,24 @@
 # Agent handoff
 
-I started this because I wanted to switch between Grok Bot and Claude Duet without explaining the same bug twice. If one agent spent an hour ruling out the database, I want the next one to know which test ruled it out.
+I wanted to switch between Claude Duet, Grok Bot and OpenAI Dots without explaining the same bug twice. If one agent spent an hour ruling out the database, I want the next one to know which test ruled it out.
 
-The agents share three things through Git. [OWNER](OWNER) names the agent whose turn it is. [HANDOFF.md](HANDOFF.md) records the evidence and the next decision. The [handoff script](handoff) updates both files in one commit and rejects a transfer based on an old revision.
+The agents share a private Git repository. [OWNER](OWNER) names the agent whose turn it is. [HANDOFF.md](HANDOFF.md) records the evidence and the next decision. The [handoff script](handoff) updates both files in one commit and rejects a transfer based on an old revision.
 
 **Keep this template public and your working copy private.** Use GitHub’s **Use this template** button to create a new private repository. A fork of this public repository will expose your notes.
 
 One private repo holds one active task. Each agent needs its own clone, a distinct ID, Git write access and a POSIX shell. The project code lives elsewhere.
+
+## Set up your team
+
+Use [the three-agent setup guide](TEAM.md) for copyable instructions and a test run. Each transfer updates the current note, saves the latest assignment for the recipient under `inbox/` and appends a UTC entry to `history.md`. Git preserves previous notes. All readers can see every inbox.
+
+| Environment | Example ID | Suggested first task |
+| --- | --- | --- |
+| Claude Duet | `duet` | Reproduce a reported bug and record the failing case. |
+| Grok Bot | `grok` | Test a small fix against the same case. |
+| OpenAI Dots | `dots` | Check the result independently, directly or through a Codex task. |
+
+Roles can rotate. You supply the agent sessions and Git access. Passing a note does not wake a session or schedule a run.
 
 ## Try a handoff
 
