@@ -1,33 +1,41 @@
 # furstack
 
-i’d like to be able to start debugging something with Grok Bot, hit my usage limit, and tell Claude Duet “can you pick this up?” without spending the next ten minutes explaining what we already tried.
+i want to be able to start a PR with Grok Bot, hit my usage limit, and pick it up in Claude Duet. the annoying part is figuring out how much of the work i can trust.
 
-the part i care about is what we ruled out. say we’re debugging a CSV import that drops the last row. this is about as much context as i’d want to pass along.
+say i ask my OpenAI dot to review the PR. it finds a race condition, writes a failing test, and sends the PR back. by the time i come back to Grok, there’s a message in the chat saying all the tests passed. they did. the test that catches the race didn’t exist yet.
 
-> i got it down to a two-line file. add a newline at the end and both rows show up. take it out and you only get one. i can reproduce it by calling the parser directly, so you can skip the upload flow. start with the failing test on `fix-csv`.
+that’s why i want the handoff to live somewhere all three can read and update. **furstack** is the [skill](skills/furstack/SKILL.md) and [git script](handoff) i use for that. the agents share a private repo with one active task. in the [handoff note](HANDOFF.md) i want the commit you tested, the command you ran, what happened, and where you’d pick up.
 
-i’d take that over the entire chat history. and if i ask my OpenAI dot to review the fix later, it knows exactly what to try.
+## why bother with a script?
 
-this is a small piece of how i run my agent team. it’s a [skill](skills/furstack/SKILL.md) and a [shell script](handoff) that pass a task around using git. a lot of how i think about verifying the work comes from [Lauren Tan’s pstack](https://github.com/poteto/plugins/tree/main/pstack). you can use this without installing pstack.
+here’s a bug you can introduce in furstack by deleting [one line](handoff#L29).
 
-## try it locally
+```text
+duet  reads the task at revision A
+duet  passes it to grok
+grok  passes it to dots
+dots  sends it back to duet at revision D
+duet  retries the original handoff from A
+```
 
-run this from a clone of the repo.
+checking [OWNER](OWNER) works right up until that last line. duet owns the task again. even a fresh git pull will tell you it’s duet’s turn.
+
+the trick is to save the revision **when you read the task**. if you pass in A and the notes repo is now at D, furstack rejects the write. the old session has to read what happened in between.
+
+run this in a local clone.
 
 ```sh
 sh tests/team.sh
 ```
 
-that creates three temporary clones and passes a note from `duet` to `grok` to `dots` and back. it also tries something a little annoying. by the end it’s duet’s turn again, so can an old duet session overwrite everyone else’s work?
+the [test](tests/team.sh) runs that sequence with three temporary clones. delete the `Stale revision` check from a scratch copy of `handoff` and run it again. the old write goes through and the test fails.
 
-it can’t. the script checks the git revision you read when you started, even if the name in [OWNER](OWNER) matches yours again.
+there’s a limit to what this buys you. if both sessions already posted a review on GitHub, rejecting the second push won’t take that review back.
 
-## use it with your agents
+## setup
 
-click **Use this template** and create a **private** repo for your notes. keep your project code in its own repo. give each agent a separate clone of the notes repo and a unique id.
+click **Use this template** and make a **private** repo for your team’s notes. keep the code in your project repo. give each agent its own clone of the notes repo and a unique id.
 
-[the setup guide](TEAM.md) has prompts for Claude Duet, Grok Bot and OpenAI Dots, including how to use Codex if your dot doesn’t have shell access.
+[the setup guide](TEAM.md) has prompts for Claude Duet, Grok Bot and OpenAI Dots. you’ll need to start each session yourself or set up a schedule.
 
-there’s one active task per repo. when you pass it on, the next agent gets [the current note](HANDOFF.md) in its inbox. you can look through `history.md` to see who had it when. you still have to start the next session yourself unless you’ve set up a schedule.
-
-two sessions with the same id can both start working. git can reject the second push, but by then you might have opened the same issue twice. if a request times out, check what happened before you retry it.
+a lot of how i think about verifying an agent’s work comes from [Lauren Tan’s pstack](https://github.com/poteto/plugins/tree/main/pstack). you don’t need it installed to use furstack.
