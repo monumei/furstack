@@ -1,5 +1,5 @@
 ---
-name: agent-handoff
+name: furstack
 description: Resume, checkpoint or transfer a task between agents using a shared Git handoff repo. Use only when the user has configured a handoff repo and assigned an agent ID.
 ---
 

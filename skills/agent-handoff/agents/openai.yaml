@@ -1,4 +1,0 @@
-interface:
-  display_name: "Agent Handoff"
-  short_description: "Resume or pass a task between agents using Git"
-  default_prompt: "Use $agent-handoff to check who owns the task and resume from the last verified step."

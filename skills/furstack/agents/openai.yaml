@@ -1,0 +1,4 @@
+interface:
+  display_name: "furstack"
+  short_description: "Resume or pass a task between agents using Git"
+  default_prompt: "Use $furstack to check who owns the task and resume from the last verified step."

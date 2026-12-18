@@ -1,4 +1,4 @@
-# agent-handoff
+# furstack
 
 i’d like to be able to start debugging something with Grok Bot, hit my usage limit, and tell Claude Duet “can you pick this up?” without spending the next ten minutes explaining what we already tried.
 
@@ -8,7 +8,7 @@ the part i care about is what we ruled out. say we’re debugging a CSV import t
 
 i’d take that over the entire chat history. and if i ask my OpenAI dot to review the fix later, it knows exactly what to try.
 
-this is a small piece of how i run my agent team. it’s a [skill](skills/agent-handoff/SKILL.md) and a [shell script](handoff) that pass a task around using git. a lot of how i think about verifying the work comes from [Lauren Tan’s pstack](https://github.com/poteto/plugins/tree/main/pstack). you can use this without installing pstack.
+this is a small piece of how i run my agent team. it’s a [skill](skills/furstack/SKILL.md) and a [shell script](handoff) that pass a task around using git. a lot of how i think about verifying the work comes from [Lauren Tan’s pstack](https://github.com/poteto/plugins/tree/main/pstack). you can use this without installing pstack.
 
 ## try it locally
 

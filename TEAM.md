@@ -20,15 +20,15 @@ Replace the paths and task scope with your own. These prompts assume the operato
 
 ### Claude Duet
 
-> Your ID is duet. Read skills/agent-handoff/SKILL.md in ~/demo-state and run ./handoff read duet there. Stop on error. Reproduce the assigned issue in ~/project. Record the project commit, command, expected result and actual output. If it reproduces, pass the evidence to grok. Otherwise checkpoint to duet with the missing evidence. Do not change the project.
+> Your ID is duet. Read skills/furstack/SKILL.md in ~/demo-state and run ./handoff read duet there. Stop on error. Reproduce the assigned issue in ~/project. Record the project commit, command, expected result and actual output. If it reproduces, pass the evidence to grok. Otherwise checkpoint to duet with the missing evidence. Do not change the project.
 
 ### Grok Bot
 
-> Your ID is grok. Follow skills/agent-handoff/SKILL.md in ~/demo-state and run ./handoff read grok there. Stop on error. Confirm the failure in ~/project before making the authorized change. Record the failing and passing checks. Pass to dots only when the fixed project revision is accessible to the reviewer. Otherwise checkpoint to grok with the blocker.
+> Your ID is grok. Follow skills/furstack/SKILL.md in ~/demo-state and run ./handoff read grok there. Stop on error. Confirm the failure in ~/project before making the authorized change. Record the failing and passing checks. Pass to dots only when the fixed project revision is accessible to the reviewer. Otherwise checkpoint to grok with the blocker.
 
 ### OpenAI Dots
 
-> Your ID is dots. Follow skills/agent-handoff/SKILL.md in ~/demo-state and run ./handoff read dots there. Stop on error. Independently check the supplied project revision in a clean checkout. Compare actual output to the original report. Pass your verdict and evidence back to duet. Do not merge or deploy.
+> Your ID is dots. Follow skills/furstack/SKILL.md in ~/demo-state and run ./handoff read dots there. Stop on error. Independently check the supplied project revision in a clean checkout. Compare actual output to the original report. Pass your verdict and evidence back to duet. Do not merge or deploy.
 
 A [dot can delegate work to Codex](https://developers.openai.com/training/walkthroughs/dots/work-and-codex). If the dot lacks shell access, give one authorized Codex task the reviewer prompt and the actual clone paths. Ask it to return the state commit and review result. Keep the dot from running the same transfer in parallel. If the runner lacks access, leave ownership unchanged and report the blocker.
 
